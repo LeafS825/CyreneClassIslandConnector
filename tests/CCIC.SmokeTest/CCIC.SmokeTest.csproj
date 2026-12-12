@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>CCIC.SmokeTest</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" Version="3.28.3" />
+    <PackageReference Include="Grpc.Core" Version="2.46.6" />
+    <PackageReference Include="Grpc.Tools" Version="2.68.1" PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="..\..\src\CyreneClassIslandConnector\Proto\ccic.proto" GrpcServices="Both" Link="Proto\ccic.proto" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 只引用传输层源码，不依赖 ClassIsland，便于在开发机上独立验证协议。 -->
+    <Compile Include="..\..\src\CyreneClassIslandConnector\Services\Transport\WebSocketServer.cs" Link="Transport\WebSocketServer.cs" />
+  </ItemGroup>
+
+</Project>

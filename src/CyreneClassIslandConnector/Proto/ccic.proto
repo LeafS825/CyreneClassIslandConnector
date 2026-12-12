@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+option csharp_namespace = "CyreneClassIslandConnector.Grpc";
+
+package ccic.v1;
+
+// 昔连 gRPC 通道。与 WebSocket 通道能力一致，供桌面端低开销调用。
+service CCIC {
+  // 心跳。
+  rpc Ping (PingRequest) returns (PingReply);
+  // 获取当日课表。
+  rpc GetTodayLessons (Empty) returns (TodayLessonsReply);
+  // 获取当前课程状态；课间与其它状态返回 state=none。
+  rpc GetCurrent (Empty) returns (CurrentLessonReply);
+  // 请求播放一条 ClassIsland 提醒。
+  rpc Notify (NotifyRequest) returns (NotifyReply);
+  // 触发 ClassIsland 广播信号。
+  rpc Broadcast (BroadcastRequest) returns (BroadcastReply);
+  // 获取服务状态（JSON 字符串，结构同 WebSocket 的 getStatus）。
+  rpc GetStatus (Empty) returns (StatusReply);
+  // 订阅服务端事件（课程状态变化、提醒播放完毕）。
+  rpc SubscribeEvents (SubscribeRequest) returns (stream EventMessage);
+}
+
+message Empty {}
+
+message PingRequest {
+  string client = 1;
+}
+
+message PingReply {
+  string server = 1;
+  int32 protocol = 2;
+  string server_time = 3;
+  string state = 4;
+  string instance_id = 5;
+}
+
+message Lesson {
+  int32 index = 1;
+  string subject = 2;
+  string teacher = 3;
+  string start_at = 4;
+  string end_at = 5;
+  bool is_current = 6;
+  bool is_past = 7;
+  int32 duration_minutes = 8;
+}
+
+message TodayLessonsReply {
+  string date = 1;
+  bool available = 2;
+  string plan_name = 3;
+  repeated Lesson lessons = 4;
+  string reason = 5;
+}
+
+message CurrentLessonReply {
+  string state = 1;
+  string subject = 2;
+  string teacher = 3;
+  string start_at = 4;
+  string end_at = 5;
+  int32 left_seconds = 6;
+  int32 lesson_index = 7;
+  string reason = 8;
+}
+
+message NotifyRequest {
+  string title = 1;
+  int32 title_duration = 2;
+  string content = 3;
+  int32 content_duration = 4;
+  bool speech = 5;
+  bool emphasize = 6;
+  bool topmost = 7;
+  string source = 8;
+  bool wait = 9;
+}
+
+message NotifyReply {
+  string notification_id = 1;
+  bool accepted = 2;
+  bool finished = 3;
+  int32 title_duration = 4;
+  int32 content_duration = 5;
+}
+
+message BroadcastRequest {
+  string signal = 1;
+}
+
+message BroadcastReply {
+  string signal = 1;
+  bool delivered = 2;
+}
+
+message StatusReply {
+  string json = 1;
+}
+
+message SubscribeRequest {
+  string client = 1;
+}
+
+message EventMessage {
+  string event = 1;
+  string data_json = 2;
+  string time = 3;
+}

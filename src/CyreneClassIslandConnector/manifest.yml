@@ -1,0 +1,8 @@
+id: cyrene.ccic
+name: 昔连 CyreneClassIslandConnector
+description: ClassIsland 与 Cyrene 系列程序（CyTime / CyrenesNameRoller）之间的数据交换枢纽，提供课程查询、通知播放与 URI / WebSocket / gRPC 三通道通信。
+entranceAssembly: "CyreneClassIslandConnector.dll"
+url: https://github.com/Cyrene2008/CyreneClassIslandConnector
+apiVersion: 2.1.0.1
+version: 1.0.0.0
+author: Cyrene2008

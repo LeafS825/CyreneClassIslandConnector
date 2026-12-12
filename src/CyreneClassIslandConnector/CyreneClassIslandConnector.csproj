@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Configurations>Debug;Release;Debug_MSIX;Release_MSIX</Configurations>
+    <CreateCipx>true</CreateCipx>
+    <AssemblyName>CyreneClassIslandConnector</AssemblyName>
+    <RootNamespace>CyreneClassIslandConnector</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- 与目标 ClassIsland 版本保持一致，否则 Avalonia XAML 编译产物可能无法在宿主里加载。 -->
+    <ClassIslandPluginSdkVersion>2.1.0.1</ClassIslandPluginSdkVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="ClassIsland.PluginSdk" Version="$(ClassIslandPluginSdkVersion)">
+      <ExcludeAssets>runtime; native</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="Grpc.Core" Version="2.46.6" />
+    <PackageReference Include="Grpc.Tools" Version="2.68.1" PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="Proto\ccic.proto" GrpcServices="Server" />
+  </ItemGroup>
+
+  <!--
+    Grpc.Core 自带各平台原生库，全部打进插件包会让 cipx 膨胀到 50MB。
+    这里只保留 Windows x64 的原生库，并额外复制一份到插件根目录，
+    避免 ClassIsland 的插件加载上下文找不到 runtimes/{rid}/native 下的文件。
+  -->
+  <Target Name="PrepareGrpcNative" BeforeTargets="CreateCipx">
+    <PropertyGroup>
+      <GrpcNativeSource>$(NuGetPackageRoot)grpc.core\2.46.6\runtimes\win-x64\native\grpc_csharp_ext.x64.dll</GrpcNativeSource>
+    </PropertyGroup>
+    <RemoveDir Directories="$(OutputPath)runtimes/linux-arm64;$(OutputPath)runtimes/linux-x64;$(OutputPath)runtimes/osx-x64;$(OutputPath)runtimes/win-x86" />
+    <Copy SourceFiles="$(GrpcNativeSource)"
+          DestinationFiles="$(OutputPath)grpc_csharp_ext.dll"
+          Condition="Exists('$(GrpcNativeSource)')" />
+  </Target>
+
+
+  <ItemGroup>
+    <None Update="manifest.yml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="README.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="icon.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

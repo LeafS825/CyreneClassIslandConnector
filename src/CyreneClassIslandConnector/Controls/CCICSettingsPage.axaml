@@ -1,0 +1,208 @@
+<ci:SettingsPageBase x:Class="CyreneClassIslandConnector.Controls.CCICSettingsPage"
+                    xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ci="http://classisland.tech/schemas/xaml/core"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    mc:Ignorable="d">
+
+    <ci:SettingsPageBase.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundAltHighBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="18,14"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style Selector="Border.card:pointerover">
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseMediumLowBrush}"/>
+        </Style>
+        <Style Selector="TextBlock.title">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+        <Style Selector="TextBlock.desc">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Opacity" Value="0.62"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
+            <Setter Property="MaxWidth" Value="520"/>
+        </Style>
+        <Style Selector="TextBlock.stateKey">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Opacity" Value="0.55"/>
+            <Setter Property="Width" Value="92"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.stateValue">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.heading">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Opacity" Value="0.5"/>
+            <Setter Property="Margin" Value="2,16,0,8"/>
+        </Style>
+        <Style Selector="StackPanel.stateRow">
+            <Setter Property="Orientation" Value="Horizontal"/>
+            <Setter Property="Spacing" Value="0"/>
+            <Setter Property="Margin" Value="0,3,0,0"/>
+        </Style>
+    </ci:SettingsPageBase.Styles>
+
+    <ScrollViewer>
+        <StackPanel Margin="0,0,0,36" MaxWidth="820" HorizontalAlignment="Left">
+
+            <TextBlock Text="昔连" FontSize="26" FontWeight="SemiBold"/>
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,3,0,0">
+                <TextBlock Text="CyreneClassIslandConnector" FontSize="12" Opacity="0.5"/>
+                <TextBlock Text="·" FontSize="12" Opacity="0.3"/>
+                <TextBlock Text="星海昔涟 出品" FontSize="12" Opacity="0.5"/>
+            </StackPanel>
+            <TextBlock TextWrapping="Wrap" Opacity="0.7" FontSize="13" Margin="0,12,0,0" MaxWidth="620" HorizontalAlignment="Left"
+                       Text="把 ClassIsland 的课程与提醒能力，借给 Cyrene 系列程序：昔时 CyTime，以及昔涟の随机点名器 CyrenesNameRoller。所有通道只监听本机回环地址，不对公网开放。"/>
+
+            <Grid ColumnDefinitions="*,Auto" Margin="2,18,0,8">
+                <TextBlock Text="连接状态" FontSize="12" FontWeight="SemiBold" Opacity="0.5" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" x:Name="RefreshButton" Content="刷新" Padding="12,4" FontSize="12"/>
+            </Grid>
+
+            <Border Classes="card">
+                <StackPanel>
+                    <StackPanel Classes="stateRow">
+                        <TextBlock Classes="stateKey" Text="WebSocket"/>
+                        <TextBlock Classes="stateValue" x:Name="WebSocketStatusText" Text="未启动"/>
+                    </StackPanel>
+                    <StackPanel Classes="stateRow">
+                        <TextBlock Classes="stateKey" Text="gRPC"/>
+                        <TextBlock Classes="stateValue" x:Name="GrpcStatusText" Text="未启动"/>
+                    </StackPanel>
+                    <StackPanel Classes="stateRow">
+                        <TextBlock Classes="stateKey" Text="URI"/>
+                        <TextBlock Classes="stateValue" x:Name="UriStatusText" Text="未注册"/>
+                    </StackPanel>
+                    <StackPanel Classes="stateRow">
+                        <TextBlock Classes="stateKey" Text="已连接"/>
+                        <TextBlock Classes="stateValue" x:Name="ClientsStatusText" Text="无"/>
+                    </StackPanel>
+                    <StackPanel Classes="stateRow">
+                        <TextBlock Classes="stateKey" Text="当前课程"/>
+                        <TextBlock Classes="stateValue" x:Name="LessonStatusText" Text="—"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Classes="card" x:Name="ErrorCard" IsVisible="False">
+                <TextBlock x:Name="ErrorText" Classes="desc" Foreground="#E0556B" TextWrapping="Wrap"/>
+            </Border>
+
+            <TextBlock Classes="heading" Text="通信通道"/>
+
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Classes="title" Text="WebSocket 通道"/>
+                        <TextBlock Classes="desc" Text="PWA 与桌面端的主通道，端口被占用时自动递增尝试。"/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" x:Name="WebSocketToggle" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                </Grid>
+            </Border>
+
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Classes="title" Text="WebSocket 起始端口"/>
+                        <TextBlock Classes="desc" Text="默认 13093。改动后请在昔时 / 点名器里同步填写，或让它们自动探测。"/>
+                    </StackPanel>
+                    <NumericUpDown Grid.Column="1" x:Name="WebSocketPortBox" Width="180" MinWidth="180"
+                                   Minimum="1024" Maximum="65535" Increment="1" VerticalAlignment="Center" Margin="16,0,0,0"
+                                   FormatString="0" ClipValueToMinMax="True"/>
+                </Grid>
+            </Border>
+
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Classes="title" Text="gRPC 通道"/>
+                        <TextBlock Classes="desc" Text="供桌面端使用的二进制通道，能力与 WebSocket 一致。"/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" x:Name="GrpcToggle" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                </Grid>
+            </Border>
+
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Classes="title" Text="gRPC 起始端口"/>
+                        <TextBlock Classes="desc" Text="默认 24093，同样支持占用后递增。"/>
+                    </StackPanel>
+                    <NumericUpDown Grid.Column="1" x:Name="GrpcPortBox" Width="180" MinWidth="180"
+                                   Minimum="1024" Maximum="65535" Increment="1" VerticalAlignment="Center" Margin="16,0,0,0"
+                                   FormatString="0" ClipValueToMinMax="True"/>
+                </Grid>
+            </Border>
+
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Classes="title" Text="URI 通道"/>
+                        <TextBlock Classes="desc" Text="通过 classisland://plugins/ccic/* 接收心跳与命令。注册由主程序持有，关闭后需重启 ClassIsland 才会彻底释放。"/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" x:Name="UriToggle" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                </Grid>
+            </Border>
+
+            <TextBlock Classes="heading" Text="权限"/>
+
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Classes="title" Text="允许客户端请求播放提醒"/>
+                        <TextBlock Classes="desc" Text="关闭后，外部程序无法让 ClassIsland 弹提醒。"/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" x:Name="AcceptNotificationsBox" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                </Grid>
+            </Border>
+
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Classes="title" Text="允许客户端触发广播信号"/>
+                        <TextBlock Classes="desc" Text="对应自动化里的「广播信号」行动，供 Cyrene 程序预留调用。"/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" x:Name="AcceptBroadcastsBox" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                </Grid>
+            </Border>
+
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Classes="title" Text="默认强调外部提醒"/>
+                        <TextBlock Classes="desc" Text="置顶显示并启用提醒效果。语音播报仍由请求方逐条指定，且需要 ClassIsland 已配置语音服务。"/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" x:Name="EmphasizeBox" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                </Grid>
+            </Border>
+
+            <Border Classes="card">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Classes="title" Text="记录协议收发日志"/>
+                        <TextBlock Classes="desc" Text="排查问题时打开，日志写入 ClassIsland 应用日志。"/>
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" x:Name="VerboseBox" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                </Grid>
+            </Border>
+
+            <TextBlock TextWrapping="Wrap" Opacity="0.5" FontSize="12" Margin="2,14,0,16" MaxWidth="620" HorizontalAlignment="Left"
+                       Text="小提示：在「设置 → 提醒」里把「昔连」拖到优先级最上方，外部请求的提醒才会优先播放。"/>
+
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <Button x:Name="SaveButton" Classes="accent" Content="保存并重启通道" Padding="18,7"/>
+                <Button x:Name="WebsiteButton" Content="星海昔涟" Padding="18,7"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</ci:SettingsPageBase>

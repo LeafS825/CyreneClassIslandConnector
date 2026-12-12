@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Publish or update the GitHub release
+        type: boolean
+        default: false
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build cipx
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore src/CyreneClassIslandConnector/CyreneClassIslandConnector.csproj
+
+      - name: Build plugin
+        run: dotnet build src/CyreneClassIslandConnector/CyreneClassIslandConnector.csproj -c Release --no-restore
+
+      - name: Show package
+        shell: pwsh
+        run: |
+          Get-ChildItem src/CyreneClassIslandConnector/cipx | Format-Table Name, Length
+
+      - name: Upload cipx
+        uses: actions/upload-artifact@v4
+        with:
+          name: ccic-cipx
+          path: src/CyreneClassIslandConnector/cipx/*.cipx
+          if-no-files-found: error
+
+      - name: Upload checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: ccic-checksums
+          path: src/CyreneClassIslandConnector/cipx/checksums.md
+          if-no-files-found: warn
+
+      - name: Publish release
+        if: github.event_name == 'push' || inputs.publish_release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          if ($tag -notlike 'v*') { $tag = "v$(Get-Date -Format 'yyyy.MM.dd-HHmm')" }
+          $file = Get-ChildItem src/CyreneClassIslandConnector/cipx/*.cipx | Select-Object -First 1
+          if (gh release view $tag 2>$null) {
+            gh release upload $tag $file.FullName --clobber
+          } else {
+            gh release create $tag $file.FullName --title "昔连 $tag" --notes "自动构建的 ClassIsland 插件包。"
+          }
